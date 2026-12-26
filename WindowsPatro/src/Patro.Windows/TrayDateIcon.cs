@@ -17,10 +17,11 @@ internal static class TrayDateIcon
         using var accent = new SolidBrush(Color.FromArgb(180, 35, 55));
         graphics.FillRectangle(accent, 0, 0, 32, 32);
         using var font = new Font("Nirmala UI", 22, FontStyle.Bold, GraphicsUnit.Pixel);
-        System.Windows.Forms.TextRenderer.DrawText(graphics, NepaliCalendar.Digits(date.Day), font,
-            new Rectangle(0, 0, 32, 32), Color.White,
-            System.Windows.Forms.TextFormatFlags.HorizontalCenter | System.Windows.Forms.TextFormatFlags.VerticalCenter |
-            System.Windows.Forms.TextFormatFlags.SingleLine | System.Windows.Forms.TextFormatFlags.NoPadding);
+        using var format = new StringFormat(StringFormat.GenericTypographic) {
+            Alignment = StringAlignment.Center, LineAlignment = StringAlignment.Center, FormatFlags = StringFormatFlags.NoWrap
+        };
+        graphics.TextRenderingHint = System.Drawing.Text.TextRenderingHint.AntiAliasGridFit;
+        graphics.DrawString(NepaliCalendar.Digits(date.Day), font, Brushes.White, new RectangleF(0, 0, 32, 32), format);
         var handle = bitmap.GetHicon();
         try
         {

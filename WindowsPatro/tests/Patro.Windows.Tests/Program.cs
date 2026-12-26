@@ -81,7 +81,7 @@ internal static class Program
             using var icon = TrayDateIcon.Create(new NepaliDate(2083, 1, day));
             Check(icon.Handle != IntPtr.Zero && icon.Width == 32, "native date icon");
             using var bitmap = icon.ToBitmap();
-            Check(bitmap.GetPixel(0, 0).ToArgb() == System.Drawing.Color.FromArgb(180, 35, 55).ToArgb(), "day badge retains the original solid-red background");
+            Check(bitmap.GetPixel(0, 0).ToArgb() == System.Drawing.Color.FromArgb(180, 35, 55).ToArgb(), $"day badge retains the original solid-red background (corner ARGB {bitmap.GetPixel(0, 0).ToArgb():X8})");
             int whitePixels = Enumerable.Range(0, 32).Sum(y => Enumerable.Range(0, 32).Count(x => {
                 var pixel = bitmap.GetPixel(x, y); return pixel.R > 220 && pixel.G > 220 && pixel.B > 220;
             }));
