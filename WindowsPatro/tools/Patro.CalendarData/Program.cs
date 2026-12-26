@@ -80,7 +80,8 @@ static async Task<int> RunAsync(string[] args)
         if (downloaded is null) return Fail("current-year feed unavailable or invalid; " + handler.Summary);
         // Reload through Core so an unsuccessful cache write cannot be mistaken for a usable snapshot.
         using var verification = new CalendarDataService(temporary, temporary);
-        var validated = await verification.LoadAsync(year.Value);
+        // Await all verification reads before moving the file: Windows disallows renaming an open reader.
+        var validated = await verification.LoadAsync(year.Value, forceRefresh: true);
         if (validated is null) return Fail("download validated but snapshot could not be saved");
         await File.WriteAllTextAsync(Path.Combine(temporary, "calendar-source.txt"), source);
         File.Move(Path.Combine(temporary, $"{year}.json"), Path.Combine(directory, $"{year}.json"), true);
@@ -89,7 +90,7 @@ static async Task<int> RunAsync(string[] args)
     }
     catch (OperationCanceledException) { return Fail("request timed out or was cancelled"); }
     catch (HttpRequestException) { return Fail("network request failed"); }
-    catch (IOException) { return Fail("snapshot or configuration file could not be read or written"); }
+    catch (IOException ex) { return Fail($"snapshot or configuration file could not be read or written (IO {ex.HResult:X8})"); }
     catch (UnauthorizedAccessException) { return Fail("snapshot or configuration file access denied"); }
     catch (Exception) { return Fail("unable to prepare current-year snapshot"); }
     finally
