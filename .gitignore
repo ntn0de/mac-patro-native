@@ -19,6 +19,7 @@ node_modules/
 *.ntvs*
 *.njsproj
 *.sln
+!WindowsPatro/WindowsPatro.sln
 *.sw?
 
 # OS specific
@@ -37,6 +38,13 @@ MacPatroNative/Sources/RemoteURL.swift
 
 # Build output
 dist/
+
+# Windows / .NET
+**/bin/
+**/obj/
+.vs/
+WindowsPatro/src/Patro.Windows/calendar-source.txt
+WindowsPatro/.calendar-data/
 
 # Build artifacts
 default.profraw

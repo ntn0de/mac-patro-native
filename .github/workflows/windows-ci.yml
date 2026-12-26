@@ -1,0 +1,67 @@
+name: Windows build and checks
+
+on:
+  pull_request:
+    paths:
+      - 'WindowsPatro/**'
+      - 'shared/**'
+      - 'MacPatroNative/Resources/*.json'
+      - '.github/workflows/windows-ci.yml'
+      - '.github/workflows/windows-release.yml'
+  push:
+    branches: [main, 'windows/**']
+    paths:
+      - 'WindowsPatro/**'
+      - 'shared/**'
+      - 'MacPatroNative/Resources/*.json'
+      - '.github/workflows/windows-ci.yml'
+      - '.github/workflows/windows-release.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    runs-on: windows-2022
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - name: Run calendar and data checks
+        run: dotnet run --project WindowsPatro/tests/Patro.Core.Tests -c Release
+      - name: Run Windows update checks
+        run: dotnet run --project WindowsPatro/tests/Patro.Update.Tests -c Release
+      - name: Build Windows app
+        run: dotnet build WindowsPatro/src/Patro.Windows -c Release
+      - name: Run native Windows smoke checks
+        run: dotnet run --project WindowsPatro/tests/Patro.Windows.Tests -c Release
+      - name: Prepare current-year snapshot and authorized default feed
+        id: calendar
+        shell: pwsh
+        env:
+          REMOTE_URL: ${{ secrets.REMOTE_URL }}
+        run: |
+          if ([string]::IsNullOrWhiteSpace($env:REMOTE_URL)) {
+            Write-Warning 'Calendar feed secret unavailable: app checks ran, but no incomplete Windows packages will be produced.'
+            'ready=false' >> $env:GITHUB_OUTPUT
+            exit 0
+          }
+          dotnet run --project WindowsPatro/tools/Patro.CalendarData -c Release
+          if ($LASTEXITCODE -ne 0) { throw 'Calendar snapshot and default feed preparation failed.' }
+          'ready=true' >> $env:GITHUB_OUTPUT
+      - name: Compile and smoke-test unsigned development installer
+        if: steps.calendar.outputs.ready == 'true'
+        shell: pwsh
+        run: ./WindowsPatro/tests/Patro.Installer.Tests/smoke.ps1 -Version 0.0.0 -DisposableWindows
+      - uses: actions/upload-artifact@v4
+        if: steps.calendar.outputs.ready == 'true'
+        with:
+          name: Patro-Windows-development
+          path: |
+            WindowsPatro/dist/*/*-Setup.exe
+            WindowsPatro/dist/*/*.zip
+          if-no-files-found: error
+          retention-days: 7

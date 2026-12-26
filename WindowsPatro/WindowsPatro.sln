@@ -1,0 +1,65 @@
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.0.31903.59
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "src", "src", "{A8619E09-65D2-4E99-9C9E-9B6B47BB8C1B}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Patro.Core", "src\Patro.Core\Patro.Core.csproj", "{75FEA0E5-AAD6-4436-98DE-5B8CFE4757B4}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Patro.Windows", "src\Patro.Windows\Patro.Windows.csproj", "{73C64D00-CA7C-4CDB-BB05-3C1DF7F0DC67}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "tests", "tests", "{89B4D631-7552-4B48-B928-CC64DB47F28E}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Patro.Core.Tests", "tests\Patro.Core.Tests\Patro.Core.Tests.csproj", "{76769849-5176-4C3D-A0F6-A20E9C7AD6B4}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Patro.Update.Tests", "tests\Patro.Update.Tests\Patro.Update.Tests.csproj", "{96CDE46E-BC5E-40ED-842C-2F92E51E69D0}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Patro.Windows.Tests", "tests\Patro.Windows.Tests\Patro.Windows.Tests.csproj", "{5F367B8B-C4D9-493A-A194-1285CE65F5F6}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "tools", "tools", "{B24E995B-9156-4868-B149-48E821CDF918}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Patro.CalendarData", "tools\Patro.CalendarData\Patro.CalendarData.csproj", "{BE644762-52D0-43E9-B61F-7ED73491CCFE}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{75FEA0E5-AAD6-4436-98DE-5B8CFE4757B4}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{75FEA0E5-AAD6-4436-98DE-5B8CFE4757B4}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{75FEA0E5-AAD6-4436-98DE-5B8CFE4757B4}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{75FEA0E5-AAD6-4436-98DE-5B8CFE4757B4}.Release|Any CPU.Build.0 = Release|Any CPU
+		{73C64D00-CA7C-4CDB-BB05-3C1DF7F0DC67}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{73C64D00-CA7C-4CDB-BB05-3C1DF7F0DC67}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{73C64D00-CA7C-4CDB-BB05-3C1DF7F0DC67}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{73C64D00-CA7C-4CDB-BB05-3C1DF7F0DC67}.Release|Any CPU.Build.0 = Release|Any CPU
+		{76769849-5176-4C3D-A0F6-A20E9C7AD6B4}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{76769849-5176-4C3D-A0F6-A20E9C7AD6B4}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{76769849-5176-4C3D-A0F6-A20E9C7AD6B4}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{76769849-5176-4C3D-A0F6-A20E9C7AD6B4}.Release|Any CPU.Build.0 = Release|Any CPU
+		{96CDE46E-BC5E-40ED-842C-2F92E51E69D0}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{96CDE46E-BC5E-40ED-842C-2F92E51E69D0}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{96CDE46E-BC5E-40ED-842C-2F92E51E69D0}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{96CDE46E-BC5E-40ED-842C-2F92E51E69D0}.Release|Any CPU.Build.0 = Release|Any CPU
+		{5F367B8B-C4D9-493A-A194-1285CE65F5F6}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{5F367B8B-C4D9-493A-A194-1285CE65F5F6}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{5F367B8B-C4D9-493A-A194-1285CE65F5F6}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{5F367B8B-C4D9-493A-A194-1285CE65F5F6}.Release|Any CPU.Build.0 = Release|Any CPU
+		{BE644762-52D0-43E9-B61F-7ED73491CCFE}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{BE644762-52D0-43E9-B61F-7ED73491CCFE}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{BE644762-52D0-43E9-B61F-7ED73491CCFE}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{BE644762-52D0-43E9-B61F-7ED73491CCFE}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(NestedProjects) = preSolution
+		{75FEA0E5-AAD6-4436-98DE-5B8CFE4757B4} = {A8619E09-65D2-4E99-9C9E-9B6B47BB8C1B}
+		{73C64D00-CA7C-4CDB-BB05-3C1DF7F0DC67} = {A8619E09-65D2-4E99-9C9E-9B6B47BB8C1B}
+		{76769849-5176-4C3D-A0F6-A20E9C7AD6B4} = {89B4D631-7552-4B48-B928-CC64DB47F28E}
+		{96CDE46E-BC5E-40ED-842C-2F92E51E69D0} = {89B4D631-7552-4B48-B928-CC64DB47F28E}
+		{5F367B8B-C4D9-493A-A194-1285CE65F5F6} = {89B4D631-7552-4B48-B928-CC64DB47F28E}
+		{BE644762-52D0-43E9-B61F-7ED73491CCFE} = {B24E995B-9156-4868-B149-48E821CDF918}
+	EndGlobalSection
+EndGlobal

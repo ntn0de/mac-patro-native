@@ -1,0 +1,107 @@
+name: Release Patro for Windows
+
+on:
+  push:
+    tags:
+      - 'windows-v*'
+
+# Share the Mac release lock without changing its workflow.
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  windows-release:
+    runs-on: windows-2022
+    timeout-minutes: 30
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Validate Windows tag on main and record Mac Latest
+        shell: pwsh
+        run: |
+          $tag = $env:GITHUB_REF_NAME
+          if ($tag -cnotmatch '\Awindows-v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\z') { throw 'Expected windows-vMAJOR.MINOR.PATCH.' }
+          git fetch origin main
+          if ($LASTEXITCODE -ne 0) { throw 'Could not verify main.' }
+          git merge-base --is-ancestor HEAD origin/main
+          if ($LASTEXITCODE -ne 0) { throw 'Windows release tag must point to a commit on main.' }
+          "VERSION=$($tag.Substring('windows-v'.Length))" >> $env:GITHUB_ENV
+          $latest = gh api "repos/$env:GITHUB_REPOSITORY/releases/latest"
+          if ($LASTEXITCODE -ne 0) { throw 'Could not record the existing Mac Latest release.' }
+          $mac = $latest | ConvertFrom-Json
+          if ($mac.tag_name -cnotmatch '\Av[0-9]+\.[0-9]+\.[0-9]+\z' -or @($mac.assets | Where-Object name -Like '*.dmg').Count -lt 2) { throw 'Latest must remain an existing Mac release with both DMGs.' }
+          $latest | Set-Content (Join-Path $env:RUNNER_TEMP 'mac-latest-before.json')
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - name: Build and run calendar, update and native UI checks
+        shell: pwsh
+        run: |
+          dotnet build WindowsPatro/WindowsPatro.sln -c Release "-p:Version=$env:VERSION"
+          if ($LASTEXITCODE -ne 0) { throw 'Windows build failed.' }
+          foreach ($project in @('Patro.Core.Tests', 'Patro.Update.Tests', 'Patro.Windows.Tests')) {
+            dotnet run --project "WindowsPatro/tests/$project" -c Release --no-build
+            if ($LASTEXITCODE -ne 0) { throw "Windows check failed: $project" }
+          }
+      - name: Prepare offline metadata and embedded feed
+        shell: pwsh
+        env:
+          REMOTE_URL: ${{ secrets.REMOTE_URL }}
+        run: |
+          if ([string]::IsNullOrWhiteSpace($env:REMOTE_URL)) { throw 'REMOTE_URL is required for a working Windows release.' }
+          dotnet run --project WindowsPatro/tools/Patro.CalendarData -c Release
+          if ($LASTEXITCODE -ne 0) { throw 'Calendar preparation failed.' }
+      - name: Build and smoke-test installer and portable package
+        shell: pwsh
+        run: ./WindowsPatro/tests/Patro.Installer.Tests/smoke.ps1 -Version $env:VERSION -DisposableWindows
+      - name: Publish Windows only, without changing Mac Latest
+        shell: pwsh
+        run: |
+          function Assert-MacLatest {
+            $before = Get-Content (Join-Path $env:RUNNER_TEMP 'mac-latest-before.json') -Raw | ConvertFrom-Json
+            $json = gh api "repos/$env:GITHUB_REPOSITORY/releases/latest"
+            if ($LASTEXITCODE -ne 0) { throw 'Could not verify Mac Latest.' }
+            $after = $json | ConvertFrom-Json
+            if ($before.id -ne $after.id -or $before.tag_name -cne $after.tag_name) { throw 'Mac Latest changed; stop and investigate.' }
+            $oldAssets = @($before.assets | ForEach-Object { "$($_.id):$($_.name):$($_.size)" } | Sort-Object)
+            $newAssets = @($after.assets | ForEach-Object { "$($_.id):$($_.name):$($_.size)" } | Sort-Object)
+            if (Compare-Object $oldAssets $newAssets) { throw 'Mac release assets changed; stop and investigate.' }
+          }
+          Assert-MacLatest
+          $directory = "WindowsPatro/dist/Patro-$env:VERSION-win-x64"
+          $setup = Join-Path $directory "Patro-$env:VERSION-win-x64-Setup.exe"
+          $zip = Join-Path $directory "Patro-$env:VERSION-win-x64.zip"
+          $checksums = Join-Path $directory 'SHA256SUMS.txt'
+          @($setup, $zip) | ForEach-Object {
+            if (-not (Test-Path $_ -PathType Leaf)) { throw 'Missing Windows release asset.' }
+            $file = Get-Item $_
+            if ($file.Length -eq 0) { throw 'Empty Windows release asset.' }
+            "$((Get-FileHash $_ -Algorithm SHA256).Hash.ToLowerInvariant())  $($file.Name)"
+          } | Set-Content $checksums
+          $notes = Join-Path $env:RUNNER_TEMP 'windows-release-notes.md'
+          @(
+            "Patro for Windows $env:VERSION (x64). This release does not update Mac Patro.",
+            '',
+            '- Setup.exe: per-user installation with an uninstaller.',
+            '- ZIP: extract all files before running Patro.exe.',
+            '- Includes the .NET 10 runtime and offline current-year calendar data; the calendar feed updates automatically.',
+            '- This installer is unsigned; Windows may display an unknown-publisher warning.',
+            '- Check for updates notifies you of newer Windows versions; installation is manual.',
+            '- Mac releases, Homebrew and the Mac Latest release are unchanged.'
+          ) | Set-Content $notes
+          gh release create $env:GITHUB_REF_NAME $setup $zip $checksums --verify-tag --title "Patro for Windows $env:VERSION" --notes-file $notes --latest=false
+          if ($LASTEXITCODE -ne 0) { throw 'Windows release creation failed; inspect for a partial draft before retrying.' }
+          Assert-MacLatest
+          $release = gh api "repos/$env:GITHUB_REPOSITORY/releases/tags/$env:GITHUB_REF_NAME" | ConvertFrom-Json
+          if ($LASTEXITCODE -ne 0 -or $release.draft -or $release.prerelease) { throw 'Windows release is not published as expected.' }
+          $expected = @((Split-Path $setup -Leaf), (Split-Path $zip -Leaf), 'SHA256SUMS.txt')
+          if (Compare-Object $expected @($release.assets.name)) { throw 'Windows release assets differ from the expected installer, ZIP and checksums.' }

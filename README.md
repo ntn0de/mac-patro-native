@@ -2,6 +2,8 @@
 
 A simple and lightweight macOS menu bar application to display the Nepali date.
 
+A native Windows companion is in development under [`WindowsPatro/`](WindowsPatro/README.md). See its build instructions and the [feature-parity tracker](docs/feature-parity.md); it is not yet a released or fully verified Windows replacement. Existing installation and release instructions below are for macOS only.
+
 ## Installation
 
 ### Homebrew

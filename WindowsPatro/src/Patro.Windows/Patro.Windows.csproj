@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <AssemblyName>Patro</AssemblyName>
+    <Version>0.0.0</Version>
+    <ApplicationIcon>Assets/Patro.ico</ApplicationIcon>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+  </PropertyGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="Patro.Windows.Tests" />
+    <ProjectReference Include="../Patro.Core/Patro.Core.csproj" />
+    <Content Include="../../../MacPatroNative/Resources/2081.json" Link="CalendarData/2081.json" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="../../../MacPatroNative/Resources/2082.json" Link="CalendarData/2082.json" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="../../packaging/README-PORTABLE.txt" Link="README.txt" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="Always" />
+    <Content Include="../../.calendar-data/*.json" Link="CalendarData/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="Always" />
+    <EmbeddedResource Include="../../.calendar-data/calendar-source.txt" LogicalName="Patro.CalendarSource" Condition="Exists('../../.calendar-data/calendar-source.txt')" />
+  </ItemGroup>
+</Project>
