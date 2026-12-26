@@ -1,6 +1,5 @@
 using System;
 using System.Drawing;
-using System.Drawing.Drawing2D;
 using System.Runtime.InteropServices;
 using Patro.Core;
 
@@ -12,10 +11,7 @@ internal static class TrayDateIcon
     {
         using var bitmap = new Bitmap(32, 32);
         using var graphics = Graphics.FromImage(bitmap);
-        graphics.SmoothingMode = SmoothingMode.AntiAlias;
-        graphics.Clear(Color.Transparent);
-        using var accent = new SolidBrush(Color.FromArgb(180, 35, 55));
-        graphics.FillRectangle(accent, 0, 0, 32, 32);
+        graphics.Clear(Color.FromArgb(180, 35, 55));
         using var font = new Font("Nirmala UI", 22, FontStyle.Bold, GraphicsUnit.Pixel);
         using var format = new StringFormat(StringFormat.GenericTypographic) {
             Alignment = StringAlignment.Center, LineAlignment = StringAlignment.Center, FormatFlags = StringFormatFlags.NoWrap
