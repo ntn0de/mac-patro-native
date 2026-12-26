@@ -64,4 +64,4 @@ begin
   end;
 end;
 
-; No UninstallDelete: user cache/settings under {localappdata}\Patro are retained.
+{ No UninstallDelete: user cache/settings under the local Patro data folder are retained. }
